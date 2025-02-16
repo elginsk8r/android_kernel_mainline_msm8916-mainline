@@ -1110,6 +1110,7 @@ int msm_ispif_subdev_init(struct camss *camss,
 	if (camss->res->version == CAMSS_8x16)
 		ispif->line_num = 2;
 	else if (camss->res->version == CAMSS_8x39 ||
+		 camss->res->version == CAMSS_8x37 ||
 		 camss->res->version == CAMSS_8x17)
 		ispif->line_num = 3;
 	else if (camss->res->version == CAMSS_8x96 ||
@@ -1130,6 +1131,7 @@ int msm_ispif_subdev_init(struct camss *camss,
 
 		if (camss->res->version == CAMSS_8x16 ||
 		    camss->res->version == CAMSS_8x17 ||
+		    camss->res->version == CAMSS_8x37 ||
 		    camss->res->version == CAMSS_8x39) {
 			ispif->line[i].formats = ispif_formats_8x16;
 			ispif->line[i].nformats =
@@ -1170,6 +1172,7 @@ int msm_ispif_subdev_init(struct camss *camss,
 			       IRQF_TRIGGER_RISING, ispif->irq_name, ispif);
 	else if (camss->res->version == CAMSS_8x96 ||
 		 camss->res->version == CAMSS_8x17 ||
+		 camss->res->version == CAMSS_8x37 ||
 		 camss->res->version == CAMSS_8x53 ||
 		 camss->res->version == CAMSS_660)
 		ret = devm_request_irq(dev, ispif->irq, ispif_isr_8x96,
