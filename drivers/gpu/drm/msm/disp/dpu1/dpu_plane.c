@@ -812,14 +812,11 @@ static int dpu_plane_atomic_check_pipe(struct dpu_plane *pdpu,
 	return 0;
 }
 
-#define MAX_UPSCALE_RATIO	20
-#define MAX_DOWNSCALE_RATIO	4
-
 static int dpu_plane_atomic_check_nosspp(struct drm_plane *plane,
 					 struct drm_plane_state *new_plane_state,
 					 const struct drm_crtc_state *crtc_state)
 {
-	int i, ret = 0, min_scale, max_scale;
+	int i, ret = 0, min_scale;
 	struct dpu_plane *pdpu = to_dpu_plane(plane);
 	struct dpu_kms *kms = _dpu_plane_get_kms(&pdpu->base);
 	u64 max_mdp_clk_rate = kms->perf.max_core_clk_rate;
@@ -829,12 +826,13 @@ static int dpu_plane_atomic_check_nosspp(struct drm_plane *plane,
 	struct drm_rect fb_rect = { 0 };
 	uint32_t max_linewidth;
 
-	min_scale = FRAC_16_16(1, MAX_UPSCALE_RATIO);
-	max_scale = MAX_DOWNSCALE_RATIO << 16;
+	const struct dpu_sspp_sub_blks *sblk = dpu_rm_get_sspp(&kms->rm, pdpu->pipe)->cap->sblk;
+
+	min_scale = FRAC_16_16(1, sblk->maxupscale);
 
 	ret = drm_atomic_helper_check_plane_state(new_plane_state, crtc_state,
 						  min_scale,
-						  max_scale,
+						  sblk->maxdwnscale << 16,
 						  true, true);
 	if (ret) {
 		DPU_DEBUG_PLANE(pdpu, "Check plane state failed (%d)\n", ret);
